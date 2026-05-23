@@ -3,7 +3,7 @@
 import { PrivyProvider } from "@privy-io/react-auth";
 import { WagmiProvider } from "@privy-io/wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { privyConfig } from "@/config/privy";
 import { wagmiConfig } from "@/config/wagmi";
 import { isValidPrivyAppId } from "@/lib/privy-app-id";
@@ -22,12 +22,6 @@ function ConfigError({ title, children }: { title: string; children: React.React
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
   const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID?.trim();
-  const wcId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim();
-
-  useEffect(() => {
-    console.log("[Providers] wcId:", wcId);
-    console.log("[Providers] privyConfig has walletConnectCloudProjectId:", !!privyConfig.walletConnectCloudProjectId);
-  }, []);
 
   if (!appId) {
     return (

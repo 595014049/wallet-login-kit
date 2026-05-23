@@ -21,6 +21,21 @@ export function Header() {
     login();
   };
 
+  const socialDisplayName: string | undefined = (() => {
+    if (!user) return undefined;
+    const social = user.linkedAccounts.find((a) =>
+      ["google_oauth", "twitter_oauth", "telegram"].includes(a.type),
+    );
+    if (!social) return undefined;
+    if (social.type === "google_oauth" && "email" in social) return social.email as string;
+    if (
+      (social.type === "twitter_oauth" || social.type === "telegram") &&
+      "username" in social
+    )
+      return `@${social.username}`;
+    return undefined;
+  })();
+
   const walletAddress: string | undefined = (() => {
     if (!user) return undefined;
     const linkedWallet = user.linkedAccounts.find((a) => a.type === "wallet");
@@ -60,7 +75,12 @@ export function Header() {
         <div className="flex items-center gap-3">
           {authenticated ? (
             <>
-              {shortAddr && (
+              {socialDisplayName && (
+                <span className="rounded-lg bg-zinc-800/80 px-3 py-1.5 text-xs text-sky-400">
+                  {socialDisplayName}
+                </span>
+              )}
+              {!socialDisplayName && shortAddr && (
                 <span className="rounded-lg bg-zinc-800/80 px-3 py-1.5 font-mono text-xs text-emerald-400">
                   {shortAddr}
                 </span>
