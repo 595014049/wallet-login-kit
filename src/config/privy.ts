@@ -9,11 +9,12 @@ export const privyConfig: PrivyClientConfig = {
   defaultChain: mainnet,
   supportedChains: [mainnet, sepolia, base, arbitrum],
   loginMethods: enabledLoginMethods,
+  externalWallets: {},
   appearance: {
     theme: "dark",
     accentColor: "#6366f1",
     walletChainType: "ethereum-only",
-    walletList: ["wallet_connect_qr", "metamask", "okx_wallet", "coinbase_wallet", "detected_ethereum_wallets"] as any,
+    walletList: ["detected_ethereum_wallets", "metamask", "okx_wallet", "coinbase_wallet", "wallet_connect_qr"] as any,
     showWalletLoginFirst: true,
   },
   // 演示可先关嵌入式钱包，减少 embedded-wallets 相关控制台噪音

@@ -6,9 +6,7 @@ import { usePrivy } from "@privy-io/react-auth";
 
 const nav = [
   { href: "/", label: "登录" },
-  { href: "/profile", label: "Profile" },
-  { href: "/wallets", label: "钱包绑定" },
-  { href: "/session", label: "Session" },
+
   { href: "/admin", label: "后台" },
 ];
 
@@ -21,18 +19,23 @@ export function Header() {
     login();
   };
 
-  const socialDisplayName: string | undefined = (() => {
+  const displayName: string | undefined = (() => {
     if (!user) return undefined;
-    const social = user.linkedAccounts.find((a) =>
-      ["google_oauth", "twitter_oauth", "telegram"].includes(a.type),
-    );
-    if (!social) return undefined;
-    if (social.type === "google_oauth" && "email" in social) return social.email as string;
-    if (
-      (social.type === "twitter_oauth" || social.type === "telegram") &&
-      "username" in social
-    )
-      return `@${social.username}`;
+    const socials = user.linkedAccounts
+      .filter((a) =>
+        ["google_oauth", "twitter_oauth", "telegram"].includes(a.type),
+      )
+      .sort((a, b) => {
+        const at = a.latestVerifiedAt?.getTime() ?? 0;
+        const bt = b.latestVerifiedAt?.getTime() ?? 0;
+        return bt - at;
+      });
+    const latest = socials[0];
+    if (!latest) return undefined;
+    if (latest.type === "google_oauth" && "email" in latest && latest.email) return latest.email as string;
+    if (latest.type === "twitter_oauth" && "username" in latest && latest.username) return `@${latest.username}`;
+    if (latest.type === "telegram" && "username" in latest && latest.username) return `@${latest.username}`;
+    if (latest.type === "telegram" && "firstName" in latest && latest.firstName) return latest.firstName as string;
     return undefined;
   })();
 
@@ -54,7 +57,7 @@ export function Header() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
         <div className="flex items-center gap-6">
           <Link href="/" className="font-semibold text-white">
-            Wallet Login Kit
+            BanYang Wallet
           </Link>
           <nav className="hidden items-center gap-1 sm:flex">
             {nav.map((item) => (
@@ -75,14 +78,14 @@ export function Header() {
         <div className="flex items-center gap-3">
           {authenticated ? (
             <>
-              {socialDisplayName && (
-                <span className="rounded-lg bg-zinc-800/80 px-3 py-1.5 text-xs text-sky-400">
-                  {socialDisplayName}
-                </span>
-              )}
-              {!socialDisplayName && shortAddr && (
+              {shortAddr && (
                 <span className="rounded-lg bg-zinc-800/80 px-3 py-1.5 font-mono text-xs text-emerald-400">
                   {shortAddr}
+                </span>
+              )}
+              {displayName && (
+                <span className="rounded-lg bg-zinc-800/80 px-3 py-1.5 text-xs text-sky-400">
+                  {displayName}
                 </span>
               )}
               <button
